@@ -38,6 +38,11 @@
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
     }
+    .tab-active-transfer {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
     .mode-active {
       background-color: #1d4ed8;
       color: #ffffff;
@@ -124,7 +129,7 @@
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0">
             ₹
           </div>
-          <h1 class="text-lg font-extrabold text-slate-900 truncate">Cash Account</h1>
+          <h1 id="header-username-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Cash Account</h1>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -157,7 +162,10 @@
           <div class="absolute top-0 right-0 w-36 h-36 bg-white/10 rounded-bl-full -mr-8 -mt-8 pointer-events-none"></div>
           <p class="text-xs font-semibold uppercase tracking-wider text-blue-100 relative">Current Balance</p>
           <p id="current-balance" class="mt-2 text-4xl font-extrabold tracking-tight relative">₹0.00</p>
-          <p id="balance-status" class="mt-1 text-xs text-blue-100 relative">Positive cash balance</p>
+          <div class="mt-1.5 flex items-center justify-between gap-2 flex-wrap relative">
+            <p id="balance-status" class="text-xs text-blue-100">Positive cash balance</p>
+            <span id="opening-balance-pill" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/20">Opening B/F: ₹0.00</span>
+          </div>
 
           <div class="my-4 border-t border-white/15 relative"></div>
 
@@ -240,6 +248,7 @@
               <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">All</button>
               <button type="button" data-filter="credit" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-700 transition">Income</button>
               <button type="button" data-filter="debit" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-600 transition">Expense</button>
+              <button type="button" data-filter="transfer" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-blue-600 transition">Transfer</button>
             </div>
           </div>
 
@@ -277,14 +286,24 @@
             <h2 class="text-lg font-extrabold text-slate-900">Monthly Reports &amp; PDF</h2>
             <p id="bar-chart-subtitle" class="text-xs text-slate-500">Visual cash flow overview</p>
           </div>
-          <button
-            id="open-pdf-modal-btn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
-          >
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span>Export PDF</span>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="export-csv-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              <i data-lucide="table" class="w-4 h-4"></i>
+              <span>Excel</span>
+            </button>
+            <button
+              id="open-pdf-modal-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
+            >
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Export PDF</span>
+            </button>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -348,7 +367,8 @@
             <input id="due-person" type="text" maxlength="80" placeholder="Person / Party name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
             <input id="due-amount" type="number" step="0.01" min="0.01" placeholder="Amount (₹)" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="due-phone" type="tel" maxlength="20" placeholder="Phone number (for Call / WhatsApp)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
             <input id="due-note" type="text" maxlength="100" placeholder="Reason / Note (optional)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
             <input id="due-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
           </div>
@@ -404,6 +424,11 @@
 
           <div class="my-2 border-t border-slate-100"></div>
 
+          <button id="whatsapp-summary-btn" type="button" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-emerald-700 hover:bg-emerald-50 transition text-left">
+            <span>💬</span>
+            <span>WhatsApp Daily Summary</span>
+          </button>
+
           <button id="open-password-modal-btn" type="button" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition text-left">
             <span>🔑</span>
             <span>Change Password</span>
@@ -432,7 +457,7 @@
       <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 animate-entry">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">New Transaction</h2>
+            <h2 id="tx-modal-title" class="text-base font-bold text-slate-900">New Transaction</h2>
             <p class="text-xs text-slate-500">Record Income (Credit) or Expense (Debit)</p>
           </div>
           <button id="close-add-tx-btn" type="button" aria-label="Close form" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
@@ -441,30 +466,34 @@
         </div>
 
         <form id="transaction-form" class="space-y-4" novalidate>
-          <!-- Credit / Debit Toggle -->
+          <!-- Credit / Debit / Transfer Toggle -->
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Transaction Type</label>
-            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
-              <button type="button" id="type-credit-btn" class="tab-active-credit flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                Income (Credit)
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <button type="button" id="type-credit-btn" class="tab-active-credit flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                Income
               </button>
-              <button type="button" id="type-debit-btn" class="text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
-                <i data-lucide="minus-circle" class="w-4 h-4"></i>
-                Expense (Debit)
+              <button type="button" id="type-debit-btn" class="text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition">
+                <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
+                Expense
+              </button>
+              <button type="button" id="type-transfer-btn" class="text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                Transfer
               </button>
             </div>
           </div>
 
-          <!-- Payment Mode: Cash in Hand / Cash in Bank -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Account Mode</label>
+          <!-- Payment Mode (Cash in Hand / Cash in Bank) OR Transfer Direction -->
+          <div id="account-mode-wrap">
+            <label id="account-mode-label" class="block text-xs font-semibold text-slate-600 mb-1.5">Account Mode</label>
             <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
               <button type="button" id="mode-cash-btn" class="mode-active flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition">
-                <span>💵</span> Cash in Hand
+                <span id="mode-cash-text">💵 Cash in Hand</span>
               </button>
               <button type="button" id="mode-bank-btn" class="text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition">
-                <span>🏦</span> Cash in Bank
+                <span id="mode-bank-text">🏦 Cash in Bank</span>
               </button>
             </div>
           </div>
@@ -475,10 +504,19 @@
               <label for="tx-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Date</label>
               <input id="tx-date" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 transition" />
             </div>
-            <div>
-              <label for="tx-category" class="block text-xs font-semibold text-slate-600 mb-1.5">Category</label>
+            <div id="category-field-wrap">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="tx-category" class="block text-xs font-semibold text-slate-600">Category</label>
+                <button id="toggle-custom-cat-btn" type="button" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition">+ New</button>
+              </div>
               <select id="tx-category" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"></select>
             </div>
+          </div>
+
+          <!-- Inline Custom Category Creator -->
+          <div id="custom-cat-box" class="hidden flex items-center gap-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200">
+            <input id="custom-cat-input" type="text" maxlength="40" placeholder="New category name (e.g., Tea, Stock)" class="flex-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <button id="save-custom-cat-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition shrink-0">Add</button>
           </div>
 
           <!-- Purpose -->
@@ -711,12 +749,14 @@
     let fbDb = null;
     let fbUnsubTx = null;
     let fbUnsubDues = null;
+    let fbUnsubCats = null;
 
     if (USE_FIREBASE) {
       try {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         fbAuth = firebase.auth();
         fbDb = firebase.firestore();
+        fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
       } catch (e) {}
     }
 
@@ -753,6 +793,7 @@
       currentView: 'dashboard', // 'dashboard' | 'transactions' | 'reports' | 'dues'
       transactions: [],
       dues: [],
+      customCategories: { credit: [], debit: [] },
       selectedType: 'credit',
       selectedMode: 'cash',     // 'cash' | 'bank'
       dueType: 'receive',       // 'receive' | 'pay'
@@ -761,7 +802,8 @@
       searchQuery: '',
       pendingReceipt: null,
       viewingReceiptTxId: null,
-      quickAttachTxId: null
+      quickAttachTxId: null,
+      editingTxId: null
     };
 
     let barChartInstance = null;
@@ -775,6 +817,15 @@
         await fbDb.collection('users').doc(state.currentUser.uid).collection('transactions').doc(tx.id).set(tx);
       } else {
         state.transactions.unshift(tx);
+        renderAll();
+      }
+    }
+    async function persistUpdateTransaction(tx) {
+      if (USE_FIREBASE && fbDb && state.currentUser && state.currentUser.uid) {
+        await fbDb.collection('users').doc(state.currentUser.uid).collection('transactions').doc(tx.id).set(tx, { merge: true });
+      } else {
+        const idx = state.transactions.findIndex(i => i.id === tx.id);
+        if (idx !== -1) state.transactions[idx] = tx;
         renderAll();
       }
     }
@@ -828,6 +879,14 @@
       } else {
         state.dues = state.dues.filter(i => i.id !== dueId);
         renderDues();
+      }
+    }
+    async function persistCustomCategories(customCats) {
+      if (USE_FIREBASE && fbDb && state.currentUser && state.currentUser.uid) {
+        await fbDb.collection('users').doc(state.currentUser.uid).collection('settings').doc('categories').set(customCats, { merge: true });
+      } else {
+        state.customCategories = customCats;
+        renderFormToggles();
       }
     }
 
@@ -904,6 +963,39 @@
       return state.transactions.filter(tx => (tx.date || '').startsWith(state.selectedMonth));
     }
 
+    function getOpeningBalances() {
+      if (state.selectedMonth === 'all') return { total: 0, cash: 0, bank: 0, hasPrior: false };
+      const cutoff = state.selectedMonth + '-01';
+      let cash = 0, bank = 0, hasPrior = false;
+      for (const tx of state.transactions) {
+        if (!tx.date || tx.date >= cutoff) continue;
+        hasPrior = true;
+        const amt = Number(tx.amount) || 0;
+        const isBank = tx.mode === 'bank';
+        if (tx.type === 'transfer') {
+          if (tx.transferDir === 'bank_to_cash') { bank -= amt; cash += amt; }
+          else { cash -= amt; bank += amt; }
+        } else if (tx.type === 'credit') {
+          if (isBank) bank += amt; else cash += amt;
+        } else {
+          if (isBank) bank -= amt; else cash -= amt;
+        }
+      }
+      return { total: cash + bank, cash, bank, hasPrior };
+    }
+
+    function getCategoriesForType(type) {
+      const base = CATEGORIES[type] || [];
+      const extra = (state.customCategories && Array.isArray(state.customCategories[type])) ? state.customCategories[type] : [];
+      const seen = new Set();
+      const merged = [];
+      for (const c of [...base, ...extra]) {
+        const key = c.toLowerCase();
+        if (!seen.has(key)) { seen.add(key); merged.push(c); }
+      }
+      return merged;
+    }
+
     // =========================================================
     // 4. RENDERING
     // =========================================================
@@ -938,13 +1030,17 @@
 
     function renderSummary() {
       const scoped = getMonthScopedTransactions();
+      const opening = getOpeningBalances();
       let totalCredit = 0, totalDebit = 0, creditCount = 0, debitCount = 0;
-      let cashInHand = 0, cashInBank = 0;
+      let cashInHand = opening.cash, cashInBank = opening.bank;
 
       for (const tx of scoped) {
         const amt = Number(tx.amount) || 0;
         const isBank = tx.mode === 'bank';
-        if (tx.type === 'credit') {
+        if (tx.type === 'transfer') {
+          if (tx.transferDir === 'bank_to_cash') { cashInBank -= amt; cashInHand += amt; }
+          else { cashInHand -= amt; cashInBank += amt; }
+        } else if (tx.type === 'credit') {
           totalCredit += amt;
           creditCount++;
           if (isBank) cashInBank += amt; else cashInHand += amt;
@@ -955,12 +1051,20 @@
         }
       }
 
-      const balance = totalCredit - totalDebit;
+      const balance = opening.total + totalCredit - totalDebit;
       document.getElementById('current-balance').textContent = formatINR(balance);
       document.getElementById('cash-in-hand').textContent = formatINR(cashInHand);
       document.getElementById('cash-in-bank').textContent = formatINR(cashInBank);
       document.getElementById('balance-status').textContent =
         balance > 0 ? 'Positive cash balance' : balance < 0 ? 'Expenses exceed income' : 'Account balanced at zero';
+
+      const obPill = document.getElementById('opening-balance-pill');
+      if (opening.hasPrior) {
+        obPill.textContent = `Opening B/F: ${formatINR(opening.total)}`;
+        obPill.classList.remove('hidden');
+      } else {
+        obPill.classList.add('hidden');
+      }
 
       document.getElementById('total-credit').textContent = formatINR(totalCredit);
       document.getElementById('credit-count').textContent = `${creditCount} ${creditCount === 1 ? 'entry' : 'entries'}`;
@@ -1057,11 +1161,14 @@
       emptyEl.classList.add('hidden');
 
       listEl.innerHTML = filtered.map(tx => {
+        const isTransfer = tx.type === 'transfer';
         const isCredit = tx.type === 'credit';
         const isBank = tx.mode === 'bank';
-        const modePill = isBank
-          ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">🏦 Bank</span>`
-          : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">💵 Cash</span>`;
+        const modePill = isTransfer
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">${tx.transferDir === 'bank_to_cash' ? '🏦 Bank → 💵 Cash' : '💵 Cash → 🏦 Bank'}</span>`
+          : (isBank
+              ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">🏦 Bank</span>`
+              : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">💵 Cash</span>`);
         const receiptBtn = tx.receipt
           ? `<button type="button" data-view-receipt="${escapeHTML(tx.id)}" class="inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-semibold">
                <img src="${tx.receipt.dataUrl}" alt="Receipt" class="w-4 h-4 rounded object-cover" /><span>Receipt</span>
@@ -1072,8 +1179,8 @@
         return `
           <div class="animate-entry flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-white transition">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl ${isCredit ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0">
-                <i data-lucide="${isCredit ? 'arrow-down' : 'arrow-up'}" class="w-4 h-4"></i>
+              <div class="w-10 h-10 rounded-xl ${isTransfer ? 'bg-blue-50 text-blue-700' : (isCredit ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600')} flex items-center justify-center shrink-0">
+                <i data-lucide="${isTransfer ? 'arrow-left-right' : (isCredit ? 'arrow-down' : 'arrow-up')}" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-slate-900 truncate">${escapeHTML(tx.purpose)}</p>
@@ -1085,9 +1192,12 @@
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold ${isCredit ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${isCredit ? '+' : '-'}${formatINR(tx.amount)}</span>
-              <button type="button" data-delete-id="${escapeHTML(tx.id)}" aria-label="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-sm font-bold ${isTransfer ? 'text-blue-700' : (isCredit ? 'text-emerald-700' : 'text-rose-600')} tabular-nums mr-1">${isTransfer ? '⇄ ' : (isCredit ? '+' : '-')}${formatINR(tx.amount)}</span>
+              <button type="button" data-edit-id="${escapeHTML(tx.id)}" aria-label="Edit transaction" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-delete-id="${escapeHTML(tx.id)}" aria-label="Delete" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
@@ -1119,16 +1229,33 @@
       emptyEl.classList.add('hidden');
       listEl.innerHTML = state.dues.map(d => {
         const isReceive = d.type === 'receive';
+        const rawDigits = String(d.phone || '').replace(/\D/g, '');
+        const waDigits = rawDigits.length === 10 ? ('91' + rawDigits) : rawDigits;
+        const reminderMsg = isReceive
+          ? `Hi ${d.person}, friendly reminder regarding pending amount of ${formatPdfMoney(d.amount)}${d.note ? ' (' + d.note + ')' : ''}.`
+          : `Hi ${d.person}, regarding my payable amount of ${formatPdfMoney(d.amount)}${d.note ? ' (' + d.note + ')' : ''}.`;
+        const contactActions = rawDigits
+          ? `<div class="flex items-center gap-2 mt-2 flex-wrap">
+               <a href="tel:${escapeHTML(d.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold transition">
+                 <i data-lucide="phone" class="w-3 h-3"></i><span>Call</span>
+               </a>
+               <a href="https://wa.me/${encodeURIComponent(waDigits)}?text=${encodeURIComponent(reminderMsg)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition">
+                 <i data-lucide="message-circle" class="w-3 h-3"></i><span>WhatsApp</span>
+               </a>
+               <span class="text-[11px] text-slate-400">${escapeHTML(d.phone)}</span>
+             </div>`
+          : '';
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3 ${d.paid ? 'opacity-60' : ''}">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3 ${d.paid ? 'opacity-60' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-sm font-bold text-slate-900 truncate ${d.paid ? 'line-through' : ''}">${escapeHTML(d.person)}</p>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isReceive ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${isReceive ? 'To Receive' : 'To Pay'}</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHTML(d.note || 'No note')}${d.date ? ' • Due ' + formatDisplayDate(d.date) : ''}</p>
+              ${contactActions}
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-sm font-extrabold ${isReceive ? 'text-emerald-700' : 'text-amber-600'}">${formatINR(d.amount)}</span>
               <button type="button" data-toggle-due="${escapeHTML(d.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${d.paid ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'} transition">${d.paid ? 'Undo' : 'Paid'}</button>
               <button type="button" data-delete-due="${escapeHTML(d.id)}" aria-label="Delete due" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1141,19 +1268,47 @@
     function renderFormToggles() {
       const creditBtn = document.getElementById('type-credit-btn');
       const debitBtn = document.getElementById('type-debit-btn');
+      const transferBtn = document.getElementById('type-transfer-btn');
       const submitBtn = document.getElementById('submit-btn');
       const submitLabel = document.getElementById('submit-btn-label');
+      const modeLabel = document.getElementById('account-mode-label');
+      const modeCashText = document.getElementById('mode-cash-text');
+      const modeBankText = document.getElementById('mode-bank-text');
+      const catWrap = document.getElementById('category-field-wrap');
+      const customCatBox = document.getElementById('custom-cat-box');
+
+      const baseTab = 'text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition';
+      creditBtn.className = baseTab;
+      debitBtn.className = baseTab;
+      transferBtn.className = baseTab;
+
       if (state.selectedType === 'credit') {
-        creditBtn.className = 'tab-active-credit flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition';
-        debitBtn.className = 'text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition';
+        creditBtn.className = 'tab-active-credit flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition';
         submitBtn.className = 'w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm flex items-center justify-center gap-2';
-        submitLabel.textContent = 'Save Income (Credit)';
-      } else {
-        debitBtn.className = 'tab-active-debit flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition';
-        creditBtn.className = 'text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition';
+        submitLabel.textContent = state.editingTxId ? 'Update Income (Credit)' : 'Save Income (Credit)';
+        modeLabel.textContent = 'Account Mode';
+        modeCashText.textContent = '💵 Cash in Hand';
+        modeBankText.textContent = '🏦 Cash in Bank';
+        catWrap.classList.remove('hidden');
+      } else if (state.selectedType === 'debit') {
+        debitBtn.className = 'tab-active-debit flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition';
         submitBtn.className = 'w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm flex items-center justify-center gap-2';
-        submitLabel.textContent = 'Save Expense (Debit)';
+        submitLabel.textContent = state.editingTxId ? 'Update Expense (Debit)' : 'Save Expense (Debit)';
+        modeLabel.textContent = 'Account Mode';
+        modeCashText.textContent = '💵 Cash in Hand';
+        modeBankText.textContent = '🏦 Cash in Bank';
+        catWrap.classList.remove('hidden');
+      } else {
+        transferBtn.className = 'tab-active-transfer flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition';
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm flex items-center justify-center gap-2';
+        submitLabel.textContent = state.editingTxId ? 'Update Transfer' : 'Save Cash ↔ Bank Transfer';
+        modeLabel.textContent = 'Transfer Direction';
+        modeCashText.textContent = '💵 Cash → 🏦 Bank';
+        modeBankText.textContent = '🏦 Bank → 💵 Cash';
+        catWrap.classList.add('hidden');
+        if (customCatBox) customCatBox.classList.add('hidden');
       }
+
       const cashBtn = document.getElementById('mode-cash-btn');
       const bankBtn = document.getElementById('mode-bank-btn');
       cashBtn.className = state.selectedMode === 'cash'
@@ -1163,11 +1318,13 @@
         ? 'mode-active flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition'
         : 'text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition';
 
-      const catSelect = document.getElementById('tx-category');
-      const cats = CATEGORIES[state.selectedType];
-      const cur = catSelect.value;
-      catSelect.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-      if (cats.includes(cur)) catSelect.value = cur;
+      if (state.selectedType !== 'transfer') {
+        const catSelect = document.getElementById('tx-category');
+        const cats = getCategoriesForType(state.selectedType);
+        const cur = catSelect.value;
+        catSelect.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+        if (cats.includes(cur)) catSelect.value = cur;
+      }
     }
 
     function renderReceiptPreview() {
@@ -1207,14 +1364,21 @@
       const includeReceipts = document.getElementById('pdf-include-receipts').checked;
 
       const scoped = [...getMonthScopedTransactions()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      let totalCredit = 0, totalDebit = 0, cashHand = 0, cashBank = 0;
+      const opening = getOpeningBalances();
+      let totalCredit = 0, totalDebit = 0, cashHand = opening.cash, cashBank = opening.bank;
       for (const tx of scoped) {
         const amt = Number(tx.amount) || 0;
         const isBank = tx.mode === 'bank';
-        if (tx.type === 'credit') { totalCredit += amt; if (isBank) cashBank += amt; else cashHand += amt; }
-        else { totalDebit += amt; if (isBank) cashBank -= amt; else cashHand -= amt; }
+        if (tx.type === 'transfer') {
+          if (tx.transferDir === 'bank_to_cash') { cashBank -= amt; cashHand += amt; }
+          else { cashHand -= amt; cashBank += amt; }
+        } else if (tx.type === 'credit') {
+          totalCredit += amt; if (isBank) cashBank += amt; else cashHand += amt;
+        } else {
+          totalDebit += amt; if (isBank) cashBank -= amt; else cashHand -= amt;
+        }
       }
-      const balance = totalCredit - totalDebit;
+      const balance = opening.total + totalCredit - totalDebit;
 
       doc.setFillColor(37, 99, 235);
       doc.rect(0, 0, pageW, 32, 'F');
@@ -1267,13 +1431,26 @@
       doc.text(`Transactions List (${scoped.length})`, m, y);
       y += 3;
 
-      const rows = scoped.map((tx, i) => [
-        String(i + 1), formatDisplayDate(tx.date), tx.purpose || '-',
-        tx.mode === 'bank' ? 'Bank' : 'Cash',
-        tx.type === 'credit' ? formatPdfMoney(tx.amount) : '-',
-        tx.type === 'debit' ? formatPdfMoney(tx.amount) : '-',
-        tx.receipt ? 'Yes' : '-'
-      ]);
+      const rows = [];
+      if (opening.hasPrior) {
+        rows.push([
+          '-', '-', 'Opening Balance Brought Forward (B/F)', '-',
+          opening.total >= 0 ? formatPdfMoney(opening.total) : '-',
+          opening.total < 0 ? formatPdfMoney(Math.abs(opening.total)) : '-',
+          '-'
+        ]);
+      }
+      scoped.forEach((tx, i) => {
+        const isTr = tx.type === 'transfer';
+        rows.push([
+          String(i + 1), formatDisplayDate(tx.date),
+          isTr ? `[Transfer] ${tx.purpose || (tx.transferDir === 'bank_to_cash' ? 'Bank to Cash' : 'Cash to Bank')}` : (tx.purpose || '-'),
+          isTr ? (tx.transferDir === 'bank_to_cash' ? 'Bank->Cash' : 'Cash->Bank') : (tx.mode === 'bank' ? 'Bank' : 'Cash'),
+          tx.type === 'credit' ? formatPdfMoney(tx.amount) : (isTr ? formatPdfMoney(tx.amount) : '-'),
+          tx.type === 'debit' ? formatPdfMoney(tx.amount) : '-',
+          tx.receipt ? 'Yes' : '-'
+        ]);
+      });
       if (rows.length === 0) rows.push(['-', '-', 'No transactions in this period', '-', '-', '-', '-']);
 
       doc.autoTable({
@@ -1343,9 +1520,42 @@
 
       function closeMenu() { menuDrawer.classList.add('hidden'); }
       function openAddTxModal() {
+        state.editingTxId = null;
+        state.pendingReceipt = null;
+        document.getElementById('tx-modal-title').textContent = 'New Transaction';
+        document.getElementById('tx-date').value = getTodayISO();
+        document.getElementById('tx-purpose').value = '';
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-receipt').value = '';
         document.getElementById('form-error').classList.add('hidden');
-        addTxModal.classList.remove('hidden');
         renderFormToggles();
+        renderReceiptPreview();
+        addTxModal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openEditTxModal(txId) {
+        const tx = state.transactions.find(i => i.id === txId);
+        if (!tx) return;
+        state.editingTxId = tx.id;
+        state.selectedType = tx.type === 'transfer' ? 'transfer' : (tx.type === 'debit' ? 'debit' : 'credit');
+        state.selectedMode = tx.type === 'transfer'
+          ? (tx.transferDir === 'bank_to_cash' ? 'bank' : 'cash')
+          : (tx.mode === 'bank' ? 'bank' : 'cash');
+        state.pendingReceipt = tx.receipt || null;
+        document.getElementById('tx-modal-title').textContent = 'Edit Transaction';
+        document.getElementById('tx-date').value = tx.date || getTodayISO();
+        renderFormToggles();
+        const catSel = document.getElementById('tx-category');
+        if (tx.category && Array.from(catSel.options).some(o => o.value === tx.category)) {
+          catSel.value = tx.category;
+        }
+        document.getElementById('tx-purpose').value = tx.purpose || '';
+        document.getElementById('tx-amount').value = tx.amount || '';
+        document.getElementById('tx-receipt').value = '';
+        document.getElementById('form-error').classList.add('hidden');
+        renderReceiptPreview();
+        addTxModal.classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -1369,11 +1579,43 @@
       document.getElementById('close-add-tx-btn').addEventListener('click', () => addTxModal.classList.add('hidden'));
       addTxModal.addEventListener('click', e => { if (e.target === addTxModal) addTxModal.classList.add('hidden'); });
 
-      // Credit / Debit & Cash / Bank toggles
+      // Credit / Debit / Transfer & Account Mode toggles
       document.getElementById('type-credit-btn').addEventListener('click', () => { state.selectedType = 'credit'; renderFormToggles(); });
       document.getElementById('type-debit-btn').addEventListener('click', () => { state.selectedType = 'debit'; renderFormToggles(); });
+      document.getElementById('type-transfer-btn').addEventListener('click', () => { state.selectedType = 'transfer'; renderFormToggles(); });
       document.getElementById('mode-cash-btn').addEventListener('click', () => { state.selectedMode = 'cash'; renderFormToggles(); });
       document.getElementById('mode-bank-btn').addEventListener('click', () => { state.selectedMode = 'bank'; renderFormToggles(); });
+
+      // Custom Category inline creator
+      const customCatBox = document.getElementById('custom-cat-box');
+      const customCatInput = document.getElementById('custom-cat-input');
+      document.getElementById('toggle-custom-cat-btn').addEventListener('click', () => {
+        customCatBox.classList.toggle('hidden');
+        if (!customCatBox.classList.contains('hidden')) {
+          customCatInput.value = '';
+          customCatInput.focus();
+        }
+      });
+      document.getElementById('save-custom-cat-btn').addEventListener('click', async () => {
+        const name = customCatInput.value.trim();
+        if (!name) return;
+        const type = state.selectedType;
+        const existing = getCategoriesForType(type);
+        if (!existing.some(c => c.toLowerCase() === name.toLowerCase())) {
+          const updated = {
+            credit: [...(state.customCategories.credit || [])],
+            debit: [...(state.customCategories.debit || [])]
+          };
+          updated[type].push(name);
+          state.customCategories = updated;
+          try { await persistCustomCategories(updated); } catch (e) {}
+        }
+        renderFormToggles();
+        document.getElementById('tx-category').value = name;
+        customCatInput.value = '';
+        customCatBox.classList.add('hidden');
+        showToast(`Category "${name}" added!`);
+      });
 
       // Receipt upload in form
       document.getElementById('tx-receipt').addEventListener('change', async e => {
@@ -1401,25 +1643,30 @@
           return;
         }
         errEl.classList.add('hidden');
-        const newTx = {
-          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        const isEditing = Boolean(state.editingTxId);
+        const isTransfer = state.selectedType === 'transfer';
+        const txRecord = {
+          id: isEditing ? state.editingTxId : ('tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
           type: state.selectedType,
           mode: state.selectedMode,
+          transferDir: isTransfer ? (state.selectedMode === 'bank' ? 'bank_to_cash' : 'cash_to_bank') : null,
           date: dateVal,
-          category: document.getElementById('tx-category').value || 'General',
+          category: isTransfer ? 'Transfer' : (document.getElementById('tx-category').value || 'General'),
           purpose: purposeVal,
           amount: Math.round(amountVal * 100) / 100,
-          receipt: state.pendingReceipt
+          receipt: state.pendingReceipt || null
         };
         if (state.selectedMonth !== 'all' && !dateVal.startsWith(state.selectedMonth)) state.selectedMonth = dateVal.slice(0, 7);
         state.pendingReceipt = null;
+        state.editingTxId = null;
         document.getElementById('tx-receipt').value = '';
         try {
-          await persistAddTransaction(newTx);
+          if (isEditing) await persistUpdateTransaction(txRecord);
+          else await persistAddTransaction(txRecord);
           document.getElementById('tx-purpose').value = '';
           document.getElementById('tx-amount').value = '';
           addTxModal.classList.add('hidden');
-          showToast(newTx.type === 'credit' ? 'Income saved!' : 'Expense saved!');
+          showToast(isEditing ? 'Transaction updated!' : (txRecord.type === 'transfer' ? 'Transfer saved!' : (txRecord.type === 'credit' ? 'Income saved!' : 'Expense saved!')));
         } catch (err) {
           showToast('Could not save. Check your connection.');
         }
@@ -1468,6 +1715,11 @@
           state.quickAttachTxId = attachBtn.dataset.attachReceipt;
           const qi = document.getElementById('quick-receipt-input');
           qi.value = ''; qi.click();
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          openEditTxModal(editBtn.dataset.editId);
           return;
         }
         const delBtn = e.target.closest('[data-delete-id]');
@@ -1526,12 +1778,14 @@
             id: 'due-' + Date.now(),
             type: state.dueType,
             person,
+            phone: document.getElementById('due-phone').value.trim(),
             amount: Math.round(amt * 100) / 100,
             note: document.getElementById('due-note').value.trim(),
             date: document.getElementById('due-date').value,
             paid: false
           });
           document.getElementById('due-person').value = '';
+          document.getElementById('due-phone').value = '';
           document.getElementById('due-amount').value = '';
           document.getElementById('due-note').value = '';
           showToast('Due entry added!');
@@ -1546,6 +1800,83 @@
         }
         const del = e.target.closest('[data-delete-due]');
         if (del) { await persistDeleteDue(del.dataset.deleteDue); showToast('Due deleted.'); }
+      });
+
+      // 1-Tap WhatsApp Daily Summary
+      document.getElementById('whatsapp-summary-btn').addEventListener('click', () => {
+        closeMenu();
+        const today = getTodayISO();
+        const scoped = getMonthScopedTransactions();
+        const opening = getOpeningBalances();
+        let todayCr = 0, todayDr = 0, monthCr = 0, monthDr = 0;
+        let cashHand = opening.cash, cashBank = opening.bank;
+        for (const tx of scoped) {
+          const amt = Number(tx.amount) || 0;
+          const isBank = tx.mode === 'bank';
+          if (tx.type === 'transfer') {
+            if (tx.transferDir === 'bank_to_cash') { cashBank -= amt; cashHand += amt; }
+            else { cashHand -= amt; cashBank += amt; }
+          } else if (tx.type === 'credit') {
+            monthCr += amt;
+            if (tx.date === today) todayCr += amt;
+            if (isBank) cashBank += amt; else cashHand += amt;
+          } else {
+            monthDr += amt;
+            if (tx.date === today) todayDr += amt;
+            if (isBank) cashBank -= amt; else cashHand -= amt;
+          }
+        }
+        const balance = opening.total + monthCr - monthDr;
+        const msg = [
+          `*Cash Account Summary* (${formatDisplayDate(today)})`,
+          `-------------------------`,
+          `*Today's Income:* ${formatPdfMoney(todayCr)}`,
+          `*Today's Expense:* ${formatPdfMoney(todayDr)}`,
+          ``,
+          `*${formatMonthLabel(state.selectedMonth)} Totals:*`,
+          `• Income: ${formatPdfMoney(monthCr)}`,
+          `• Expense: ${formatPdfMoney(monthDr)}`,
+          ``,
+          `*Current Balance:* ${formatPdfMoney(balance)}`,
+          `• Cash in Hand: ${formatPdfMoney(cashHand)}`,
+          `• Cash in Bank: ${formatPdfMoney(cashBank)}`
+        ].join('\n');
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      });
+
+      // Export Excel (CSV)
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const scoped = [...getMonthScopedTransactions()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        if (scoped.length === 0) {
+          showToast('No transactions to export in this period.');
+          return;
+        }
+        const csvCell = (val) => '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
+        const header = ['Date', 'Type', 'Account Mode', 'Category', 'Purpose', 'Credit (INR)', 'Debit (INR)', 'Receipt Attached'];
+        const lines = [header.map(csvCell).join(',')];
+        scoped.forEach(tx => {
+          lines.push([
+            tx.date || '',
+            tx.type === 'credit' ? 'Income (Credit)' : 'Expense (Debit)',
+            tx.mode === 'bank' ? 'Cash in Bank' : 'Cash in Hand',
+            tx.category || 'General',
+            tx.purpose || '',
+            tx.type === 'credit' ? (Number(tx.amount) || 0).toFixed(2) : '',
+            tx.type === 'debit' ? (Number(tx.amount) || 0).toFixed(2) : '',
+            tx.receipt ? 'Yes' : 'No'
+          ].map(csvCell).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const period = formatMonthLabel(state.selectedMonth).replace(/[^a-zA-Z0-9]+/g, '_');
+        a.href = url;
+        a.download = `Cash_Account_${period}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Excel (CSV) downloaded!');
       });
 
       // PDF Modal
@@ -1634,9 +1965,11 @@
       function showLoginScreen() {
         if (fbUnsubTx) { fbUnsubTx(); fbUnsubTx = null; }
         if (fbUnsubDues) { fbUnsubDues(); fbUnsubDues = null; }
+        if (fbUnsubCats) { fbUnsubCats(); fbUnsubCats = null; }
         state.currentUser = null;
         state.transactions = [];
         state.dues = [];
+        state.customCategories = { credit: [], debit: [] };
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('login-password').value = '';
@@ -1646,6 +1979,7 @@
       function enterApp(userObj) {
         state.currentUser = userObj;
         document.getElementById('menu-user-label').textContent = userObj.username;
+        document.getElementById('header-username-title').textContent = userObj.username;
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-shell').classList.remove('hidden');
         switchView('dashboard');
@@ -1664,6 +1998,17 @@
             snap.forEach(d => items.push({ id: d.id, ...d.data() }));
             state.dues = items;
             renderDues();
+          });
+          if (fbUnsubCats) fbUnsubCats();
+          fbUnsubCats = fbDb.collection('users').doc(userObj.uid).collection('settings').doc('categories').onSnapshot(doc => {
+            if (doc.exists) {
+              const data = doc.data() || {};
+              state.customCategories = {
+                credit: Array.isArray(data.credit) ? data.credit : [],
+                debit: Array.isArray(data.debit) ? data.debit : []
+              };
+              renderFormToggles();
+            }
           });
         } else {
           renderAll();
